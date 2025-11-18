@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIVIAA ID STORE</title>
+
+<style>
+body {
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background:#f0f5ff;
+}
+
+/* AREA JAM + GREETING */
+.time-bar {
+    width:100%;
+    text-align:center;
+    padding:8px 0;
+    font-size:14px;
+    color:white;
+    background:#002f72;
+}
+
+/* HEADER */
+.header {
+    background: linear-gradient(135deg,#003a88,#006fe6);
+    padding:25px;
+    color:white;
+    border-bottom-left-radius:25px;
+    border-bottom-right-radius:25px;
+}
+.header-title {font-size:14px;opacity:.8;}
+.header-user {font-size:22px;font-weight:600;}
+
+/* STATUS CARD */
+.status-card {
+    background:white;
+    width:90%;
+    margin: -30px auto 10px;
+    padding:15px;
+    border-radius:15px;
+    box-shadow:0 6px 15px rgba(0,0,0,0.15);
+}
+.status-title {font-size:14px;color:#888;}
+.status-desc {font-size:16px;font-weight:600;color:#0065d1;}
+
+/* BANNER */
+.banner-container {
+    width:100%;
+    overflow-x:auto;
+    white-space:nowrap;
+    padding:10px 0;
+}
+.banner-container img {
+    width:280px;
+    height:140px;
+    border-radius:15px;
+    margin:0 10px;
+    object-fit:cover;
+    box-shadow:0 5px 12px rgba(0,0,0,0.2);
+}
+
+/* PRODUK */
+.section-title {
+    font-size:18px;font-weight:600;
+    margin:20px 15px 5px;
+}
+.products {padding:10px;}
+.product-card {
+    background:white;
+    border-radius:16px;
+    padding:12px;
+    margin-bottom:15px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+.product-card img {
+    width:100%;height:150px;
+    border-radius:12px;object-fit:cover;
+}
+.product-name {font-size:16px;font-weight:600;margin:8px 0 2px;}
+.product-desc {font-size:13px;color:#777;}
+.price {font-size:15px;color:#005ad5;font-weight:600;margin-top:6px;}
+.stock-out {color:red;font-weight:600;margin-top:5px;}
+.buy-btn {
+    width:100%;margin-top:10px;
+    background:#0066e3;color:white;
+    border:none;padding:10px;
+    border-radius:10px;font-size:15px;
+}
+
+/* POPUP */
+.popup-bg {
+    position:fixed;width:100%;height:100%;
+    background:rgba(0,0,0,0.6);
+    top:0;left:0;display:none;
+    justify-content:center;
+    align-items:center;z-index:999;
+}
+.popup {
+    background:white;width:90%;
+    padding:20px;border-radius:15px;
+    text-align:center;
+}
+.popup img {width:80%;border-radius:10px;}
+.popup button {
+    width:100%;padding:10px;
+    border:none;border-radius:10px;
+    margin-top:10px;color:white;
+    background:#0066e3;
+}
+
+/* ANIMASI LOADING CHECKING */
+.loading-text {
+    font-size:14px;
+    color:#0066e3;
+    margin-top:10px;
+    animation: blink 1.2s infinite;
+}
+@keyframes blink {
+    0% {opacity:1;} 50% {opacity:0.3;} 100% {opacity:1;}
+}
+
+/* NAV BAWAH GAMBAR */
+.bottom-nav {
+    position:fixed;bottom:0;left:0;width:100%;
+    background:white;border-top:1px solid #ccc;
+    display:flex;justify-content:space-around;padding:5px 0;
+}
+.bottom-nav img {width:32px;opacity:.85;}
+</style>
+</head>
+
+<body>
+
+<!-- JAM + GREETING -->
+<div class="time-bar" id="timeBar">Loading time…</div>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-title">LIVIAA ID STORE</div>
+    <div class="header-user" id="greetText">Halo!</div>
+</div>
+
+<!-- STATUS -->
+<div class="status-card">
+    <div class="status-title">STATUS</div>
+    <div class="status-desc">Akun Kamu Terkoneksi Aman</div>
+</div>
+
+<!-- BANNER -->
+<div class="banner-container">
+    <img src="https://i.ibb.co/SvR08Z1/promo1.jpg">
+    <img src="https://i.ibb.co/ZLx63tY/promo2.jpg">
+    <img src="https://i.ibb.co/9y2ZrT2/promo3.jpg">
+</div>
+
+<!-- PRODUK -->
+<div class="section-title">Produk Tersedia</div>
+<div class="products" id="productList"></div>
+
+<!-- POPUP QRIS -->
+<div class="popup-bg" id="payPopup">
+    <div class="popup">
+        <h3>Pembayaran QRIS</h3>
+        <img src="https://files.catbox.moe/ldpbv9.jpg">
+        <div class="loading-text">Menunggu pembayaran...</div>
+        <button onclick="startChecking()">Periksa</button>
+        <button style="background:#888" onclick="closePay()">Batal</button>
+    </div>
+</div>
+
+<!-- POPUP CHECKING -->
+<div class="popup-bg" id="checkingPopup">
+    <div class="popup">
+        <h3>Memeriksa Pembayaran...</h3>
+        <div class="loading-text">Checking...</div>
+    </div>
+</div>
+
+<!-- POPUP SUKSES -->
+<div class="popup-bg" id="donePopup">
+    <div class="popup">
+        <h3>Pembayaran diterima!</h3>
+        <p>Status transaksi: <b>Pending</b></p>
+        <p>Silakan konfirmasi ke Admin Liviaa.</p>
+
+        <a href="https://wa.me/13658700681" target="_blank">
+            <button>Call Center Whatsapp</button>
+        </a>
+
+        <button style="background:#888" onclick="closeDone()">OK</button>
+    </div>
+</div>
+
+<!-- NAV BOTTOM -->
+<div class="bottom-nav">
+    <img src="https://i.ibb.co/54qqw3G/home.png">
+    <img src="https://i.ibb.co/qJtRmxN/transfer.png">
+    <img src="https://i.ibb.co/j8GZ8Z9/qris.png">
+    <img src="https://i.ibb.co/Np0fWNk/prod.png">
+    <img src="https://i.ibb.co/m5b9pDj/akun.png">
+</div>
+
+<script>
+/* ------------------ JAM REALTIME ------------------ */
+function updateTime(){
+    let d = new Date();
+    let h = d.getHours().toString().padStart(2,"0");
+    let m = d.getMinutes().toString().padStart(2,"0");
+
+    document.getElementById("timeBar").innerText = `Jam ${h}:${m}`;
+
+    let greet = "";
+    if(h >= 4 && h < 11) greet = "Halo, selamat pagi!";
+    else if(h >= 11 && h < 15) greet = "Halo, selamat siang!";
+    else if(h >= 15 && h < 18) greet = "Halo, selamat sore!";
+    else greet = "Halo, selamat malam!";
+
+    document.getElementById("greetText").innerText = greet;
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+/* ------------------ PRODUK ------------------ */
+const PRODUCTS=[
+{id:1,name:"WhatsApp Bot Script",desc:"Script bot wa siap pakai",price:6500,stock:14,img:"https://i.ibb.co/2cRJYVb/bot.jpg"},
+{id:2,name:"Rename Script",desc:"Ubah script lama ke baru",price:11500,stock:4,img:"https://i.ibb.co/3SdKq7z/rename.jpg"},
+{id:3,name:"Panel 1GB",desc:"Panel murah meriah",price:1000,stock:10,img:"https://i.ibb.co/4p20tMg/panel.jpg"},
+{id:4,name:"Panel 2GB",desc:"Stabil untuk bot",price:2000,stock:6,img:"https://i.ibb.co/4p20tMg/panel.jpg"},
+{id:5,name:"Panel Unlimited",desc:"Anti delay",price:15000,stock:2,img:"https://i.ibb.co/9wBjt9q/unli.jpg"},
+{id:6,name:"Pembuatan Website",desc:"Full custom",price:50000,stock:5,img:"https://i.ibb.co/sCHY25m/web.jpg"},
+];
+
+let list=document.getElementById("productList");
+
+PRODUCTS.forEach(p=>{
+    list.innerHTML+=`
+    <div class='product-card'>
+        <img src="${p.img}">
+        <div class='product-name'>${p.name}</div>
+        <div class='product-desc'>${p.desc}</div>
+        <div class='price'>Rp ${p.price.toLocaleString()}</div>
+        ${p.stock<=0?`<div class='stock-out'>❌ Stok Habis</div>`:
+        `<button class="buy-btn" onclick="buy()">Beli</button>`}
+    </div>`;
+});
+
+/* ------------------ PAYMENT POPUP ------------------ */
+function buy(){
+    document.getElementById("payPopup").style.display="flex";
+}
+function closePay(){
+    document.getElementById("payPopup").style.display="none";
+}
+
+function startChecking(){
+    document.getElementById("payPopup").style.display="none";
+    document.getElementById("checkingPopup").style.display="flex";
+
+    setTimeout(()=>{
+        document.getElementById("checkingPopup").style.display="none";
+        document.getElementById("donePopup").style.display="flex";
+    },3000);
+}
+function closeDone(){
+    document.getElementById("donePopup").style.display="none";
+}
+</script>
+
+</body>
+</html>
